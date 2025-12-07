@@ -5,14 +5,34 @@ import '../index.css';
 const AddGrill = () => {
   const navigate = useNavigate();
 
-  const [selectedImage, setSelectedImage] = useState(null);
-  const fileInputRef = useRef(null); 
+  const [grillName, setGrillName] = useState('');
+  const [description, setDescription] = useState('');
+  const [selectedImage, setSelectedImage] = useState(null); 
+  const [imageBase64, setImageBase64] = useState('');       
 
-  const handleImageChange = (e) => {
+  const fileInputRef = useRef(null);
+
+  const convertToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const fileReader = new FileReader();
+      fileReader.readAsDataURL(file);
+      fileReader.onload = () => {
+        resolve(fileReader.result);
+      };
+      fileReader.onerror = (error) => {
+        reject(error);
+      };
+    });
+  };
+
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
       const imageUrl = URL.createObjectURL(file);
       setSelectedImage(imageUrl);
+
+      const base64 = await convertToBase64(file);
+      setImageBase64(base64);
     }
   };
 
@@ -20,16 +40,47 @@ const AddGrill = () => {
     fileInputRef.current.click();
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!selectedImage) {
+    if (!imageBase64) {
         alert("Te rugăm să încarci o poză cu grătarul!");
         return;
     }
 
-    alert("Grătarul a fost postat cu succes!");
-    navigate('/profile');
+    try {
+        const token = localStorage.getItem('pimpToken');
+        if (!token) {
+            alert("Trebuie să fii logat!");
+            navigate('/login');
+            return;
+        }
+
+        const response = await fetch('http://localhost:4000/api/grills', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-auth-token': token 
+            },
+            body: JSON.stringify({
+                grillName: grillName,
+                description: description,
+                image: imageBase64 
+            }),
+        });
+
+        if (response.ok) {
+            alert("Grătarul a fost salvat în baza de date!");
+            navigate('/grills'); 
+        } else {
+            const errData = await response.json();
+            alert("Eroare: " + errData.message);
+        }
+
+    } catch (err) {
+        console.error("Eroare la trimitere:", err);
+        alert("Nu s-a putut conecta la server.");
+    }
   };
 
   return (
@@ -37,15 +88,27 @@ const AddGrill = () => {
       <div className="login-modal add-grill-modal">
         
         <form onSubmit={handleSubmit}>
-
+            
             <div className="add-grill-group">
                 <label>Grill name:</label>
-                <input type="text" className="add-grill-input" required />
+                <input 
+                    type="text" 
+                    className="add-grill-input" 
+                    value={grillName}
+                    onChange={(e) => setGrillName(e.target.value)}
+                    required 
+                />
             </div>
 
             <div className="add-grill-group">
                 <label>Description:</label>
-                <input type="text" className="add-grill-input" required />
+                <input 
+                    type="text" 
+                    className="add-grill-input" 
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    required 
+                />
             </div>
 
             <div className="upload-section">

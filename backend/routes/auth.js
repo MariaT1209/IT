@@ -6,7 +6,7 @@ const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User'); 
 
 const JWT_SECRET = 'secretul_tau_super_secret_pimp'; 
-const GOOGLE_CLIENT_ID = "CLIENT_ID-UL_TAU_AICI.apps.googleusercontent.com"; // <--- PUNE CLIENT ID-UL TĂU AICI
+const GOOGLE_CLIENT_ID = "801459520196-cluouujll90s8ll6ql4ctn3rqujit3q0.apps.googleusercontent.com"; 
 const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 router.post('/register', async (req, res) => {
