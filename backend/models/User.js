@@ -18,10 +18,13 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: false,
   },
- 
   role: {
     type: String,
-    default: 'user', 
+    default: 'user',
+  },
+  miciBudget: { 
+      type: Number, 
+      default: 50 
   },
   createdAt: {
     type: Date,

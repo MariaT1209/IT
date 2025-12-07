@@ -4,7 +4,7 @@ import '../index.css';
 
 const AddGrill = () => {
   const navigate = useNavigate();
-
+  
   const [grillName, setGrillName] = useState('');
   const [description, setDescription] = useState('');
   const [selectedImage, setSelectedImage] = useState(null); 
@@ -16,12 +16,8 @@ const AddGrill = () => {
     return new Promise((resolve, reject) => {
       const fileReader = new FileReader();
       fileReader.readAsDataURL(file);
-      fileReader.onload = () => {
-        resolve(fileReader.result);
-      };
-      fileReader.onerror = (error) => {
-        reject(error);
-      };
+      fileReader.onload = () => resolve(fileReader.result);
+      fileReader.onerror = (error) => reject(error);
     });
   };
 
@@ -30,7 +26,6 @@ const AddGrill = () => {
     if (file) {
       const imageUrl = URL.createObjectURL(file);
       setSelectedImage(imageUrl);
-
       const base64 = await convertToBase64(file);
       setImageBase64(base64);
     }
@@ -48,14 +43,16 @@ const AddGrill = () => {
         return;
     }
 
-    try {
-        const token = localStorage.getItem('pimpToken');
-        if (!token) {
-            alert("Trebuie să fii logat!");
-            navigate('/login');
-            return;
-        }
+    const token = localStorage.getItem('pimpToken');
+    console.log("Token trimis la backend:", token); 
 
+    if (!token) {
+        alert("Trebuie să fii logat pentru a posta! Te redirecționăm...");
+        navigate('/login');
+        return;
+    }
+
+    try {
         const response = await fetch('http://localhost:4000/api/grills', {
             method: 'POST',
             headers: {
@@ -69,17 +66,28 @@ const AddGrill = () => {
             }),
         });
 
+        const data = await response.json();
+
         if (response.ok) {
-            alert("Grătarul a fost salvat în baza de date!");
+            alert("Grătarul a fost salvat cu succes!");
             navigate('/grills'); 
         } else {
-            const errData = await response.json();
-            alert("Eroare: " + errData.message);
+            const errorMessage = data.message || data.msg || 'Eroare necunoscută de la server';
+            
+            console.error("Eroare Backend:", data);
+
+            if (response.status === 401) {
+                alert("Sesiunea a expirat. Te rugăm să te loghezi din nou.");
+                localStorage.removeItem('pimpToken');
+                navigate('/login');
+            } else {
+                alert(`Eroare: ${errorMessage}`);
+            }
         }
 
     } catch (err) {
-        console.error("Eroare la trimitere:", err);
-        alert("Nu s-a putut conecta la server.");
+        console.error("Eroare Rețea:", err);
+        alert("Nu s-a putut conecta la server. Verifică dacă backend-ul rulează pe portul 4000.");
     }
   };
 
@@ -94,8 +102,8 @@ const AddGrill = () => {
                 <input 
                     type="text" 
                     className="add-grill-input" 
-                    value={grillName}
-                    onChange={(e) => setGrillName(e.target.value)}
+                    value={grillName} 
+                    onChange={(e) => setGrillName(e.target.value)} 
                     required 
                 />
             </div>
@@ -105,8 +113,8 @@ const AddGrill = () => {
                 <input 
                     type="text" 
                     className="add-grill-input" 
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    value={description} 
+                    onChange={(e) => setDescription(e.target.value)} 
                     required 
                 />
             </div>

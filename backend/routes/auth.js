@@ -3,10 +3,10 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
-const User = require('../models/User'); 
+const User = require('../models/User');
 
 const JWT_SECRET = 'secretul_tau_super_secret_pimp'; 
-const GOOGLE_CLIENT_ID = "801459520196-cluouujll90s8ll6ql4ctn3rqujit3q0.apps.googleusercontent.com"; 
+const GOOGLE_CLIENT_ID = "801459520196-cluouujll90s8ll6ql4ctn3rqujit3q0.apps.googleusercontent.com";
 const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 router.post('/register', async (req, res) => {
@@ -65,11 +65,19 @@ router.post('/login', async (req, res) => {
     }
 
     const payload = { user: { id: user.id, role: user.role } };
+    
     jwt.sign(payload, JWT_SECRET, { expiresIn: 360000 }, (err, token) => {
       if (err) throw err;
+
       res.json({
         token,
-        user: { id: user._id, name: user.fullName, email: user.email, role: user.role }
+        user: { 
+            id: user._id, 
+            name: user.fullName, 
+            email: user.email, 
+            role: user.role,
+            telephone: user.telephone 
+        }
       });
     });
 
@@ -92,16 +100,7 @@ router.post('/google-login', async (req, res) => {
 
         let user = await User.findOne({ email });
 
-        if (user) {
-            const payload = { user: { id: user.id, role: user.role } };
-            jwt.sign(payload, JWT_SECRET, { expiresIn: 360000 }, (err, jwtToken) => {
-                if (err) throw err;
-                res.json({
-                    token: jwtToken,
-                    user: { id: user._id, name: user.fullName, email: user.email, role: user.role }
-                });
-            });
-        } else {
+        if (!user) {
             const randomPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
             const salt = await bcrypt.genSalt(10);
             const hashedPassword = await bcrypt.hash(randomPassword, salt);
@@ -110,20 +109,28 @@ router.post('/google-login', async (req, res) => {
                 fullName: name,
                 email: email,
                 password: hashedPassword,
-                role: 'user'
+                role: 'user',
+                telephone: "" 
             });
 
             await user.save();
-
-            const payload = { user: { id: user.id, role: user.role } };
-            jwt.sign(payload, JWT_SECRET, { expiresIn: 360000 }, (err, jwtToken) => {
-                if (err) throw err;
-                res.status(201).json({
-                    token: jwtToken,
-                    user: { id: user._id, name: user.fullName, email: user.email, role: user.role }
-                });
-            });
         }
+
+        const payload = { user: { id: user.id, role: user.role } };
+        
+        jwt.sign(payload, JWT_SECRET, { expiresIn: 360000 }, (err, jwtToken) => {
+            if (err) throw err;
+            res.json({
+                token: jwtToken,
+                user: { 
+                    id: user._id, 
+                    name: user.fullName, 
+                    email: user.email, 
+                    role: user.role,
+                    telephone: user.telephone 
+                }
+            });
+        });
 
     } catch (err) {
         console.error("Google Auth Error:", err);

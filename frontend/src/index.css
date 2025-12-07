@@ -255,6 +255,7 @@ footer {
     background-size: 1900px auto; 
     background-position: center 100px; 
     background-repeat: no-repeat;
+    background-attachment: fixed;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -343,6 +344,38 @@ footer {
 
 .signup-link:hover {
     text-decoration: underline;
+}
+
+.error-banner {
+    background-color: #ffdddd;
+    color: #d8000c;
+    border-left: 5px solid #d8000c;
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-align: left;
+}
+
+.success-banner {
+    background-color: #dff2bf;
+    color: #4f8a10;
+    border: 1px solid #4f8a10;
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .register-page-wrapper {
@@ -1013,78 +1046,4 @@ footer {
     .user-info-card {
         max-width: 100%;
     }
-}
-
-.error-banner {
-    background-color: #ffdddd;
-    color: #d8000c;
-    border-left: 5px solid #d8000c;
-    padding: 10px;
-    margin-bottom: 20px;
-    border-radius: 4px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    text-align: left;
-}
-
-.success-banner {
-    background-color: #dff2bf;
-    color: #4f8a10;
-    border: 1px solid #4f8a10;
-    padding: 10px;
-    margin-bottom: 20px;
-    border-radius: 5px;
-    font-size: 1rem;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    animation: fadeIn 0.5s ease-in-out;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.error-banner {
-    background-color: #ffdddd;
-    color: #d8000c;
-    border-left: 5px solid #d8000c;
-    padding: 10px;
-    margin-bottom: 20px;
-    border-radius: 4px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    text-align: left;
-}
-
-.error-banner ul li {
-    margin-bottom: 5px;
-}
-
-.error-banner {
-    background-color: #ffdddd;
-    color: #d8000c;
-    border-left: 5px solid #d8000c;
-    padding: 10px;
-    margin-bottom: 20px;
-    border-radius: 4px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    text-align: left;
-}
-
-.success-banner {
-    background-color: #dff2bf;
-    color: #4f8a10;
-    border: 1px solid #4f8a10;
-    padding: 10px;
-    margin-bottom: 20px;
-    border-radius: 5px;
-    font-size: 1rem;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 10px;
 }
